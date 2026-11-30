@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Client Detail Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <strong>Client Detail Tracker</strong>
+      <span id="mode-badge" class="badge"></span>
+    </div>
+    <nav id="tabs" class="tabs" role="tablist">
+      <button data-tab="jobs" class="active">Jobs</button>
+      <button data-tab="new">New job</button>
+      <button data-tab="check">Check my work</button>
+      <button data-tab="rules">Rulebooks</button>
+      <button data-tab="settings">Settings</button>
+    </nav>
+    <div class="who"><span id="who"></span> <button id="signout" class="link" hidden>Sign out</button></div>
+  </header>
+
+  <main>
+    <!-- Sign in (live mode only) -->
+    <section id="view-signin" class="view" hidden>
+      <div class="card narrow">
+        <h2>Sign in</h2>
+        <p>Enter your agency email. We'll email you a one-time sign-in link.</p>
+        <form id="signin-form" class="stack">
+          <input type="email" id="signin-email" required placeholder="you@agency.com" autocomplete="email">
+          <button class="primary">Email me a link</button>
+        </form>
+        <p id="signin-msg" class="muted"></p>
+      </div>
+    </section>
+
+    <!-- Jobs board -->
+    <section id="view-jobs" class="view">
+      <div class="filters">
+        <select id="f-client"><option value="">All clients</option></select>
+        <select id="f-role">
+          <option value="">All roles</option>
+          <option value="copy">Copywriter</option>
+          <option value="design">Designer</option>
+          <option value="cs">Client service</option>
+        </select>
+        <select id="f-status">
+          <option value="open">Open jobs</option>
+          <option value="">All jobs</option>
+          <option value="overdue">Overdue</option>
+          <option value="done">Done</option>
+        </select>
+        <input id="f-search" type="search" placeholder="Search jobs…">
+      </div>
+      <div id="jobs-list" class="jobs"></div>
+      <div id="job-detail" class="card" hidden></div>
+    </section>
+
+    <!-- New job -->
+    <section id="view-new" class="view" hidden>
+      <form id="new-job" class="card stack">
+        <h2>New job</h2>
+        <p class="muted">Pick the client and job type — the checklist fills itself from that client's rulebook and the role checklists.</p>
+        <div class="grid2">
+          <label>Client <select name="client_id" id="nj-client" required></select></label>
+          <label>Job type
+            <select name="job_type" id="nj-type" required>
+              <option value="social">Social post / carousel</option>
+              <option value="video">Video / animation</option>
+              <option value="print">Print (menu, poster, board)</option>
+              <option value="digital-screen">Digital screen</option>
+              <option value="report">Report / content calendar</option>
+              <option value="event">Event coverage</option>
+              <option value="website">Website / landing page</option>
+              <option value="presentation">Deck / presentation</option>
+            </select>
+          </label>
+          <label class="span2">Job title <input name="title" required placeholder="e.g. Festive pizza screen – landscape & portrait"></label>
+          <label>Due date <input name="due" type="date" required></label>
+          <label>Owner <input name="owner" placeholder="Who is driving this?"></label>
+          <label>Client approver <input name="approver" placeholder="Who signs off?"></label>
+          <label>Stand-in approver <input name="backup_approver" placeholder="If they're away"></label>
+        </div>
+        <fieldset>
+          <legend>Formats needed (feedback is copied to every one)</legend>
+          <div id="nj-formats" class="chips"></div>
+          <div class="row"><input id="nj-format-custom" placeholder="Add a size, e.g. 560×660mm board"><button type="button" id="nj-format-add">Add</button></div>
+        </fieldset>
+        <details open>
+          <summary>Checklist preview <span id="nj-count" class="muted"></span></summary>
+          <div id="nj-preview"></div>
+        </details>
+        <button class="primary">Create job</button>
+      </form>
+    </section>
+
+    <!-- Check my work -->
+    <section id="view-check" class="view" hidden>
+      <div class="card stack">
+        <h2>Check my work</h2>
+        <p class="muted">Paste copy or upload an asset. It's checked against the client's rulebook before it goes to anyone. Great for your first weeks on an account.</p>
+        <div class="grid2">
+          <label>Client <select id="ck-client"></select></label>
+          <label>Job type <select id="ck-type"></select></label>
+        </div>
+        <label>Copy / text <textarea id="ck-text" rows="7" placeholder="Paste headline, body copy, script or caption…"></textarea></label>
+        <label>Or upload an image or PDF <input id="ck-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,application/pdf"></label>
+        <div id="ck-thumb"></div>
+        <div class="row">
+          <button id="ck-run" class="primary">Run check</button>
+          <span id="ck-ai-note" class="muted"></span>
+        </div>
+        <div id="ck-result"></div>
+      </div>
+    </section>
+
+    <!-- Rulebooks -->
+    <section id="view-rules" class="view" hidden>
+      <div class="filters">
+        <select id="r-client"></select>
+        <select id="r-role">
+          <option value="">All roles</option>
+          <option value="copy">Copywriter</option>
+          <option value="design">Designer</option>
+          <option value="cs">Client service</option>
+          <option value="all">Everyone</option>
+        </select>
+        <input id="r-search" type="search" placeholder="Search rules…">
+        <button id="r-add">+ Add rule</button>
+      </div>
+      <form id="rule-form" class="card stack" hidden>
+        <h3>Add a client rule</h3>
+        <div class="grid2">
+          <label>Role
+            <select name="role"><option value="all">Everyone</option><option value="copy">Copywriter</option><option value="design">Designer</option><option value="cs">Client service</option></select>
+          </label>
+          <label>Category <input name="category" placeholder="e.g. Approvals, Sizes, Tone" required></label>
+          <label class="span2">Rule <textarea name="text" rows="2" required placeholder="What must always (or never) happen"></textarea></label>
+          <label class="span2">Why / what happened <input name="why" placeholder="e.g. Client had to repeat this on the portrait screens"></label>
+          <label>Source <input name="source" placeholder="Email subject + month"></label>
+          <label>Applies to job types <input name="job_types" placeholder="blank = all, or: social, video"></label>
+        </div>
+        <div class="row"><button class="primary">Save rule</button><button type="button" id="rule-cancel">Cancel</button></div>
+      </form>
+      <div id="rules-list"></div>
+    </section>
+
+    <!-- Settings -->
+    <section id="view-settings" class="view" hidden>
+      <div class="card stack">
+        <h2>Settings</h2>
+        <div id="settings-body"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="config.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
