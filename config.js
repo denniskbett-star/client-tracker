@@ -1,10 +1,6 @@
-// Fill these in after you create your Supabase project (Project Settings → API).
-// The "anon" key is designed to be public: the database rules (schema.sql) only
-// let signed-in people with your agency email read or change anything.
-// Leave them empty to run in demo mode (data stays in this browser only).
 window.TRACKER_CONFIG = {
-  supabaseUrl: "",
-  supabaseAnonKey: "",
-  // Only emails ending in this domain can sign in.
-  allowedEmailDomain: "brand2d.com",
+  supabaseUrl: "https://lhneeuthagpnclerdoyz.supabase.co",
+  // The "anon" key is meant to be public. The database only lets signed-in agency emails in.
+  supabaseAnonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxobmVldXRoYWdwbmNsZXJkb3l6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMzUzNjAsImV4cCI6MjExMTYxMTM2MH0.iyN7yan1HopkH_v04SEldzVxOzhUodw8BbdAz-vhXZQ",
+  allowedEmailDomain: "brand2d.com"
 };
